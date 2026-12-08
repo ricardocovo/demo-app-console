@@ -103,6 +103,11 @@ public sealed class LeagueReadClient(HttpClient httpClient) : ILeagueReadClient
         {
             using var document = JsonDocument.Parse(body);
             var root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Object)
+            {
+                return body;
+            }
+
             if (root.TryGetProperty("detail", out var detail) && detail.ValueKind == JsonValueKind.String)
             {
                 return detail.GetString()!;

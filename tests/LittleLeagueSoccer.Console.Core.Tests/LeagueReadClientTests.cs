@@ -86,6 +86,23 @@ public sealed class LeagueReadClientTests
         Assert.Equal(404, result.Error.StatusCode);
     }
 
+    [Theory]
+    [InlineData("\"Service unavailable\"")]
+    [InlineData("null")]
+    [InlineData("[]")]
+    public async Task GetChampionshipsAsync_MapsNonObjectJsonError(string body)
+    {
+        using var httpClient = CreateClient((_, _) =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.InternalServerError)
+            {
+                Content = new StringContent(body)
+            }));
+
+        var result = await new LeagueReadClient(httpClient).GetChampionshipsAsync();
+
+        Assert.Equal(new ApiError(ApiErrorKind.Http, body, 500), result.Error);
+    }
+
     private static HttpClient CreateClient(Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> send) =>
         new(new StubHandler(send))
         {

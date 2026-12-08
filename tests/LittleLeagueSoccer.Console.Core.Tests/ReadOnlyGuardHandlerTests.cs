@@ -30,6 +30,29 @@ public sealed class ReadOnlyGuardHandlerTests
         Assert.Contains("read-only", exception.Message, StringComparison.OrdinalIgnoreCase);
     }
 
+    [Fact]
+    public void Send_AllowsGetRequests()
+    {
+        using var client = CreateClient();
+        using var request = new HttpRequestMessage(HttpMethod.Get, "championships");
+        using var response = client.Send(request);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("POST")]
+    [InlineData("DELETE")]
+    public void Send_RejectsNonGetRequests(string method)
+    {
+        using var client = CreateClient();
+        using var request = new HttpRequestMessage(new HttpMethod(method), "championships");
+
+        var exception = Assert.Throws<InvalidOperationException>(() => client.Send(request));
+
+        Assert.Contains("read-only", exception.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
     private static HttpClient CreateClient() =>
         new(new ReadOnlyGuardHandler
         {
@@ -41,6 +64,9 @@ public sealed class ReadOnlyGuardHandlerTests
 
     private sealed class StubHandler : HttpMessageHandler
     {
+        protected override HttpResponseMessage Send(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            new(HttpStatusCode.OK);
+
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
             Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK));
     }

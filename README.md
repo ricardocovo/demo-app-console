@@ -22,8 +22,9 @@ Use the entity list on the left to browse Championships, Teams, Players, Games,
 or Player Stats. Type in the filter field to search the selected collection
 locally; terms are case-insensitive, accent-insensitive, and combined with AND.
 Use Tab to move between entity types, the filter, records, and buttons; use the
-arrow keys to move through a list. Select a row to see its details and related
-records. Use **Refresh** to reload collections and **Quit** to exit. The console
+arrow keys to move through a list. Select a row or press **Enter** on the
+highlighted record to see its details and related records. Use **Refresh** to
+reload collections and **Quit** to exit. The console
 sends GET requests only; a request guard rejects any other HTTP method.
 
 Terminal.Gui 1.19 is used to keep the console compatible with .NET 8; Terminal.Gui

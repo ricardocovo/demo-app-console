@@ -87,6 +87,7 @@ internal sealed class ConsoleWindow : Window
             Height = Dim.Fill(2)
         };
         _records.SelectedItemChanged += _ => LoadSelectedDetail();
+        _records.OpenSelectedItem += _ => LoadSelectedDetail();
 
         _detail = new TextView
         {
